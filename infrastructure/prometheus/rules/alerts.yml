@@ -1,0 +1,210 @@
+groups:
+  - name: retail-optimizer-alerts
+    rules:
+      # Service availability alerts
+      - alert: ServiceDown
+        expr: up == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Service {{ $labels.job }} is down"
+          description: "Service {{ $labels.job }} has been down for more than 1 minute."
+
+      - alert: HighErrorRate
+        expr: rate(errors_total[5m]) > 0.1
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High error rate for {{ $labels.organization_id }}"
+          description: "Error rate is {{ $value }} errors/sec for organization {{ $labels.organization_id }}"
+
+      - alert: HighHTTPErrorRate
+        expr: rate(http_requests_total{status_code=~"5.."}[5m]) / rate(http_requests_total[5m]) > 0.05
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High HTTP error rate"
+          description: "HTTP error rate is {{ $value | humanizePercentage }}"
+
+      # Performance alerts
+      - alert: HighResponseTime
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High response time"
+          description: "95th percentile response time is {{ $value }}s"
+
+      - alert: WorkerJobTimeout
+        expr: histogram_quantile(0.95, rate(worker_job_duration_seconds_bucket[5m])) > 300
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Worker job timeout"
+          description: "95th percentile worker job duration is {{ $value }}s for {{ $labels.worker_type }}"
+
+      # Business metrics alerts
+      - alert: LowOptimizationRate
+        expr: rate(optimizations_total[1h]) < 0.1
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low optimization rate"
+          description: "Optimization rate is {{ $value }} optimizations/hour"
+
+      - alert: HighPublishFailureRate
+        expr: rate(publishes_total{status="failed"}[5m]) / rate(publishes_total[5m]) > 0.1
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "High publish failure rate"
+          description: "Publish failure rate is {{ $value | humanizePercentage }}"
+
+      - alert: LowCacheHitRatio
+        expr: cache_hit_ratio < 0.7
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low cache hit ratio"
+          description: "Cache hit ratio is {{ $value | humanizePercentage }} for {{ $labels.cache_type }}"
+
+      # Resource usage alerts
+      - alert: HighMemoryUsage
+        expr: worker_memory_usage_bytes / 1024 / 1024 / 1024 > 2
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High memory usage"
+          description: "Worker {{ $labels.worker_type }} is using {{ $value }}GB of memory"
+
+      - alert: HighCPUUsage
+        expr: worker_cpu_usage_percent > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High CPU usage"
+          description: "Worker {{ $labels.worker_type }} CPU usage is {{ $value }}%"
+
+      # Queue alerts
+      - alert: LargeOptimizationQueue
+        expr: optimization_queue_size > 100
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Large optimization queue"
+          description: "Optimization queue has {{ $value }} items for {{ $labels.organization_id }}"
+
+      - alert: LargePublishQueue
+        expr: publish_queue_size > 50
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Large publish queue"
+          description: "Publish queue has {{ $value }} items for {{ $labels.organization_id }}"
+
+      # Database alerts
+      - alert: HighDatabaseConnections
+        expr: database_connections > 80
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High database connections"
+          description: "Database {{ $labels.database }} has {{ $value }} active connections"
+
+      - alert: HighRedisConnections
+        expr: redis_connections > 50
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High Redis connections"
+          description: "Redis instance {{ $labels.redis_instance }} has {{ $value }} active connections"
+
+      # NATS alerts
+      - alert: LowNATSMessagesProcessed
+        expr: rate(nats_messages_processed[5m]) < 0.1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low NATS message processing rate"
+          description: "NATS message processing rate is {{ $value }} messages/sec for {{ $labels.worker_type }}"
+
+      # Business KPI alerts
+      - alert: NegativeRevenueImpact
+        expr: revenue_impact < 0
+        for: 1h
+        labels:
+          severity: critical
+        annotations:
+          summary: "Negative revenue impact"
+          description: "Revenue impact is {{ $value }} for {{ $labels.organization_id }}"
+
+      - alert: LowProfitImprovement
+        expr: profit_improvement < 2
+        for: 1h
+        labels:
+          severity: warning
+        annotations:
+          summary: "Low profit improvement"
+          description: "Profit improvement is {{ $value }}% for {{ $labels.organization_id }}"
+
+      - alert: TooManyActiveExperiments
+        expr: active_experiments > 10
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Too many active experiments"
+          description: "{{ $value }} active experiments for {{ $labels.organization_id }}"
+
+      # System health alerts
+      - alert: ServiceRestart
+        expr: changes(up[5m]) > 0
+        for: 0m
+        labels:
+          severity: info
+        annotations:
+          summary: "Service restart detected"
+          description: "Service {{ $labels.job }} has restarted"
+
+      - alert: HighRequestRate
+        expr: rate(http_requests_total[5m]) > 100
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "High request rate"
+          description: "Request rate is {{ $value }} requests/sec"
+
+      # Availability SLO alerts
+      - alert: AvailabilitySLO
+        expr: (rate(http_requests_total{status_code!~"5.."}[5m]) / rate(http_requests_total[5m])) < 0.99
+        for: 5m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Availability SLO breach"
+          description: "Availability is {{ $value | humanizePercentage }} (target: 99%)"
+
+      - alert: LatencySLO
+        expr: histogram_quantile(0.95, rate(http_request_duration_seconds_bucket[5m])) > 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Latency SLO breach"
+          description: "95th percentile latency is {{ $value }}s (target: <1s)"

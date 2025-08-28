@@ -1,0 +1,98 @@
+global:
+  scrape_interval: 15s
+  evaluation_interval: 15s
+
+rule_files:
+  # - "first_rules.yml"
+  # - "second_rules.yml"
+
+scrape_configs:
+  # Prometheus itself
+  - job_name: 'prometheus'
+    static_configs:
+      - targets: ['localhost:9090']
+
+  # API Gateway
+  - job_name: 'gateway'
+    static_configs:
+      - targets: ['gateway:3001']
+    metrics_path: '/metrics'
+    scrape_interval: 10s
+
+  # Workers
+  - job_name: 'ingest-worker'
+    static_configs:
+      - targets: ['ingest-worker:8000']
+    metrics_path: '/metrics'
+    scrape_interval: 10s
+
+  - job_name: 'feature-worker'
+    static_configs:
+      - targets: ['feature-worker:8000']
+    metrics_path: '/metrics'
+    scrape_interval: 10s
+
+  - job_name: 'elasticity-worker'
+    static_configs:
+      - targets: ['elasticity-worker:8000']
+    metrics_path: '/metrics'
+    scrape_interval: 10s
+
+  - job_name: 'demand-worker'
+    static_configs:
+      - targets: ['demand-worker:8000']
+    metrics_path: '/metrics'
+    scrape_interval: 10s
+
+  - job_name: 'optimizer-worker'
+    static_configs:
+      - targets: ['optimizer-worker:8000']
+    metrics_path: '/metrics'
+    scrape_interval: 10s
+
+  - job_name: 'publish-worker'
+    static_configs:
+      - targets: ['publish-worker:8000']
+    metrics_path: '/metrics'
+    scrape_interval: 10s
+
+  # Database
+  - job_name: 'postgres'
+    static_configs:
+      - targets: ['postgres:5432']
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+
+  # Redis
+  - job_name: 'redis'
+    static_configs:
+      - targets: ['redis:6379']
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+
+  # NATS
+  - job_name: 'nats'
+    static_configs:
+      - targets: ['nats:8222']
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+
+  # ClickHouse
+  - job_name: 'clickhouse'
+    static_configs:
+      - targets: ['clickhouse:8123']
+    metrics_path: '/metrics'
+    scrape_interval: 30s
+
+  # MinIO
+  - job_name: 'minio'
+    static_configs:
+      - targets: ['minio:9000']
+    metrics_path: '/minio/v2/metrics/cluster'
+    scrape_interval: 30s
+
+  # Node Exporter (if running on hosts)
+  - job_name: 'node-exporter'
+    static_configs:
+      - targets: ['localhost:9100']
+    scrape_interval: 30s

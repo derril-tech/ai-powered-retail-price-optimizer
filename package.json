@@ -1,0 +1,42 @@
+{
+  "name": "ai-powered-retail-price-optimizer",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "concurrently \"npm run dev:frontend\" \"npm run dev:gateway\"",
+    "dev:frontend": "npm run dev --workspace=@retail-optimizer/frontend",
+    "dev:gateway": "npm run start:dev --workspace=@retail-optimizer/gateway",
+    "build": "npm run build --workspaces",
+    "build:frontend": "npm run build --workspace=@retail-optimizer/frontend",
+    "build:gateway": "npm run build --workspace=@retail-optimizer/gateway",
+    "build:shared": "npm run build --workspace=@retail-optimizer/shared",
+    "lint": "npm run lint --workspaces",
+    "lint:fix": "npm run lint --workspaces -- --fix",
+    "type-check": "npm run type-check --workspaces",
+    "test": "npm run test --workspaces",
+    "install:all": "npm install && npm run build:shared"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2",
+    "husky": "^8.0.3",
+    "lint-staged": "^15.2.0"
+  },
+  "husky": {
+    "hooks": {
+      "pre-commit": "lint-staged"
+    }
+  },
+  "lint-staged": {
+    "*.{js,ts,tsx}": [
+      "eslint --fix",
+      "prettier --write"
+    ],
+    "*.{json,md}": [
+      "prettier --write"
+    ]
+  }
+}
