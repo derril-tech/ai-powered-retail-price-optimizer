@@ -331,4 +331,4 @@ This project is licensed under the MIT License - see the [LICENSE](LICENSE) file
 
 ---
 
-**Built with ❤️ by the Retail Optimizer Team**
+**Built with ❤️ by **Derril Filemon** for the Retail Optimizer Team**
